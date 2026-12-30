@@ -1,0 +1,36 @@
+name: Renderer target compatibility check (no deployment)
+on:
+  push:
+    branches: [cluster-render-lab]
+    paths:
+      - '.github/workflows/cluster-render-target-check.yml'
+      - 'cluster-render-lab/bench/bench-profile.patch'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  target-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: robertnisipeanu/idrive-apps
+          ref: 8afcf2122ebf3f38fdda6ef2edf478f88d05b6d8
+          path: upstream
+      - name: Verify experimental profile against pinned source
+        working-directory: upstream
+        run: |
+          git apply --check ../cluster-render-lab/bench/bench-profile.patch
+          git apply ../cluster-render-lab/bench/bench-profile.patch
+          grep -Fx 'upload_kb_per_s = 3000' native/cluster-render/cluster-render.conf
+          grep -Fx 'loss_guard_strikes = 1' native/cluster-render/cluster-render.conf
+      - name: Compile targets using upstream toolchain and ABI checks
+        working-directory: upstream/native/cluster-render
+        run: |
+          make -s JOBS=2 target
+          test -s build/target/cluster-render
+          test -s build/target/cluster-render-idrive7
+          file build/target/cluster-render-idrive7
+      # Intentionally do not upload executables, publish releases, or add an MGU manifest.
