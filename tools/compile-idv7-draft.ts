@@ -1,0 +1,26 @@
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { createRequire } from 'node:module';
+import { compileThemeFile } from '../packages/theme-compiler/src/node.js';
+import { buildThemePackage, encodeThemePackage } from '../packages/theme-compiler/src/package.js';
+
+const [source, output] = process.argv.slice(2);
+if (!source || !output) throw new Error('Provide input theme and output artifact path.');
+const result = compileThemeFile(resolve(source));
+console.log(JSON.stringify({errors:result.report.errors,warnings:result.report.warnings,infos:result.report.infos},null,2));
+if (!result.compiled || result.report.errors.length) throw new Error('Upstream compilation failed.');
+const pkg = buildThemePackage(result);
+const bytes = gzipSync(encodeThemePackage(pkg), { level: 9 });
+const require = createRequire(import.meta.url);
+const {readPackage} = require('../apps/idv7lol/usb_themes.js');
+const {version} = JSON.parse(readFileSync(new URL('../apps/idv7lol/app.json',import.meta.url),'utf8'));
+if (version !== '0.2.39') throw new Error('Unexpected car app version '+version);
+const shaders = require('../apps/idv7lol/shaders.js');
+const {fonts} = require('../apps/idv7lol/themes_index.js');
+const checked = readPackage(bytes, {appVersion:version, shaders, fonts});
+if (checked.meta.id !== 'goku-neo-ultra') throw new Error('Unexpected theme identity');
+mkdirSync(dirname(resolve(output)), {recursive:true});
+writeFileSync(resolve(output), bytes);
+console.log('Compiler and offline car-app package checks passed:',checked.meta,bytes.length,'bytes');
+console.log('Development artifact only — no vehicle validation, do not enable on a road-going display.');
