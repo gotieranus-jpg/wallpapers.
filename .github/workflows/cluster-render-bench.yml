@@ -1,0 +1,38 @@
+name: Native renderer bench checks (no deployment)
+on:
+  push:
+    branches: [cluster-render-lab]
+    paths:
+      - 'cluster-render-lab/bench/**'
+      - '.github/workflows/cluster-render-bench.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: robertnisipeanu/idrive-apps
+          ref: 8afcf2122ebf3f38fdda6ef2edf478f88d05b6d8
+          path: upstream
+      - name: Validate experimental configuration patch
+        working-directory: upstream
+        run: |
+          git apply --check ../cluster-render-lab/bench/bench-profile.patch
+          git apply ../cluster-render-lab/bench/bench-profile.patch
+          grep -Fx 'upload_kb_per_s = 3000' native/cluster-render/cluster-render.conf
+          grep -Fx 'loss_guard_strikes = 1' native/cluster-render/cluster-render.conf
+      - name: Compile and run upstream and new host tests
+        working-directory: upstream/native/cluster-render
+        run: |
+          set -eu
+          mkdir -p build/bench
+          c++ -std=c++14 -O2 -Wall -Wextra -Werror -pthread -Isrc src/governor.cpp src/log.cpp test/governor_test.cpp -o build/bench/governor_test
+          c++ -std=c++14 -O2 -Wall -Wextra -Werror -pthread -Isrc src/loss_guard.cpp src/log.cpp test/loss_guard_test.cpp -o build/bench/loss_guard_test
+          c++ -std=c++14 -O2 -Wall -Wextra -Werror -pthread -Isrc ../../../cluster-render-lab/bench/bench_policy_test.cpp src/governor.cpp src/loss_guard.cpp src/log.cpp -o build/bench/bench_policy_test
+          build/bench/governor_test
+          build/bench/loss_guard_test
+          build/bench/bench_policy_test
