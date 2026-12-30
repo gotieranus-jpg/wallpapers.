@@ -1,0 +1,46 @@
+name: ID7 draft compile and offline verification
+on:
+  push:
+    branches: [idrive7-theme-dev]
+    paths:
+      - goku-neo-ultra.idv7theme
+      - tools/compile-idv7-draft.ts
+      - .github/workflows/idv7-theme-draft.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ALMSTRA/idv7lol
+          ref: 297171ab810fa05375ec5a81e5059fd88056c383
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned upstream lockfile dependencies
+        working-directory: upstream
+        run: npm ci --ignore-scripts
+      - name: Compile upstream workspace
+        working-directory: upstream
+        run: npm run build
+      - name: Compile theme and verify with IDV7LOL 0.2.39 package reader
+        working-directory: upstream
+        run: |
+          cp ../tools/compile-idv7-draft.ts tools/compile-idv7-draft.ts
+          npx --no-install tsx tools/compile-idv7-draft.ts ../goku-neo-ultra.idv7theme ../draft/idv7lol/themes/goku-neo-ultra.idv7pkg
+      - name: Store unvalidated-for-road-use development artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: goku-neo-ultra-development-only
+          path: draft/
+          if-no-files-found: error
+          retention-days: 7
