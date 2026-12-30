@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goku Neo Ultra · Dash Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="shell">
+<header class="topbar"><div><div class="eyebrow"><span class="brand-mark"></span> DASH STUDIO</div><h1>Goku <em>Neo Ultra</em></h1></div><div class="preview-tag"><span></span> OFFLINE PREVIEW</div></header>
+<section class="stage" aria-label="Dashboardvoorbeeld">
+<div id="dash" class="dash preset-carbon">
+<div class="texture"></div><div class="shade"></div>
+<div class="rail rail-left"></div><div class="rail rail-right"></div>
+<div class="speed"><div class="metric-label">SPEED</div><div class="speed-value">0<span>km/h</span></div><div class="meter-line"></div><div class="mode">NEO ULTRA</div></div>
+<div class="map"><canvas id="mapCanvas" width="640" height="400" aria-label="Fictieve kaartvoorbeeld"></canvas><div class="map-label">MAP DEMO</div></div>
+<div class="character"><div class="aura aura-a"></div><div class="aura aura-b"></div><div class="sparks"><i></i><i></i><i></i><i></i><i></i></div><img src="assets/goku.png" alt="Goku in zijn oranje pak" class="goku"><div class="character-label">NEO<span> ULTRA</span></div></div>
+<div class="instruments"><div class="gear"><small>GEAR</small><strong>P</strong></div><div><small>FUEL</small><div class="bar"><span style="width:60%"></span></div></div><div><small>POWER</small><div class="bar power"><span style="width:10%"></span></div></div><div><small>OUTSIDE</small><strong>10°C</strong></div><div class="park">Ⓟ &nbsp; PARKED DEMO</div></div>
+</div>
+<div class="stage-footer"><span>BMW 118i F40 • ontwerp</span><span>Geen live voertuiggegevens</span></div>
+</section>
+<section class="studio"><div class="gallery"><div class="section-title"><h2>Achtergronden</h2><button class="upload" id="addBackground" type="button">＋ Eigen afbeelding</button><input id="upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden></div><p class="muted">Kies een achtergrond of voeg je eigen afbeeldingen toe.</p><div id="backgrounds" class="backgrounds"></div><p id="status" class="status" role="status" aria-live="polite"></p></div><div class="settings"><h2>Effecten</h2><p class="muted">Kleur van de energie</p><div id="colors" class="colors"></div><div class="switch-row"><div><strong>Animaties</strong><small>Rustige aura en vonken</small></div><button type="button" class="toggle" id="motion" role="switch" aria-checked="true" aria-label="Animaties"></button></div><div class="switch-row"><div><strong>Karakter</strong><small>Goku tonen</small></div><button type="button" class="toggle" id="characterToggle" role="switch" aria-checked="true" aria-label="Karakter tonen"></button></div><button type="button" class="reset" id="reset">Standaard herstellen</button></div></section>
+<details class="concept"><summary>Bekijk het oorspronkelijke Neo Ultra-concept</summary><img src="assets/neo-ultra-concept.png" alt="Neo Ultra conceptillustratie met grote snelheid, demo-kaart en Goku rechts"></details>
+<footer>Persoonlijke fanpreview · Niet van BMW, Flitsmeister of Dragon Ball. Geen MGU-installatiebestand.</footer>
+</main><script src="app.js"></script>
+</body></html>
