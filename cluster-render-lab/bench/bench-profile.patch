@@ -1,0 +1,20 @@
+--- a/native/cluster-render/cluster-render.conf
++++ b/native/cluster-render/cluster-render.conf
+@@ -399,7 +399,7 @@
+ # cluster flashed black at 8000 and once removed a shown map after a minute
+ # averaging 5774 KB/s, so the ceiling sits below that. CAR-ONLY: the link to the iDrive 8
+ # cluster's own limits.
+-upload_kb_per_s = 5500
++upload_kb_per_s = 3000
+ upload_floor_kb_per_s = 2000
+ upload_step_kb_per_s = 500
+ upload_burst_ms = 250
+@@ -442,7 +442,7 @@
+ # how long the KOMBI stays away after a restart it makes (8-60 s seen)
+ # against an ignition cycle.
+ loss_guard_window_ms = 10000
+-loss_guard_strikes = 2
++loss_guard_strikes = 1
+ loss_guard_span_ms = 600000
+ loss_guard_ignition_ms = 120000
+ 
